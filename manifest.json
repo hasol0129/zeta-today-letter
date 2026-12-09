@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "zeta 오늘의 편지",
+  "version": "1.1.0",
+  "description": "매일 도착하는 편지 속 질문에 캐릭터와 함께 답하고, 마음이 통한 순간을 다이어리에 모아요. AI·서버 없이 브라우저에서만 동작.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://zeta-ai.io/*", "https://frame.pingpong.ai/*"],
+  "background": { "service_worker": "background/background.js" },
+  "action": { "default_title": "zeta 오늘의 편지", "default_popup": "popup/popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://zeta-ai.io/*"],
+      "js": ["shared/config.js", "shared/questions.js", "shared/judge.js", "shared/letterEngine.js",
+             "content/top/roomWatcher.js", "content/top/styles.js", "content/top/dom.js", "content/top/motion.js",
+             "content/top/panel.js", "content/top/stage.js", "content/top/top.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://frame.pingpong.ai/*"],
+      "all_frames": true,
+      "js": ["shared/config.js", "content/frame/domReader.js", "content/frame/inputBridge.js",
+             "content/frame/answerWatcher.js", "content/frame/frame.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
