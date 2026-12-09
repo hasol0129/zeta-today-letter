@@ -195,6 +195,15 @@ async function handle(msg, sender) {
     case MSG.CANCEL:
       return mutate(tabId, entry, (room) => LetterEngine.cancel(room), { kind: 'cancelled' });
 
+    case MSG.SKIP: {
+      const r = await mutate(tabId, entry, (room) => LetterEngine.skip(room), { kind: 'cancelled' });
+      // 잠근 상태면 입력창에 질문이 들어가 있다 → 비워서 옛 질문이 실수로 전송되지 않게
+      if (r.ok && r.wasLocked && entry.frameId !== undefined) {
+        await sendTo(tabId, entry.frameId, { type: MSG.FILL_TEXT, text: '' });
+      }
+      return { ok: r.ok, error: r.error };
+    }
+
     case MSG.LOAD_SAMPLE:
       return mutate(tabId, entry, (room) => ({ room: LetterEngine.sampleRoom(room) }));
 

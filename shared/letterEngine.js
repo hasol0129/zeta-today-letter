@@ -141,6 +141,15 @@ const LetterEngine = {
     return { ok: true, room: { ...room, pending: null, used: room.used.filter((id) => id !== qid) } };
   },
 
+  // 질문 넘기기. cancel과 달리 used에 그대로 남겨서, 바로 다음 뽑기에 같은 질문이 또 나오지 않게 한다.
+  // 이미 보낸 질문(asked/answered)은 대화에 남아 있어서 넘기면 다이어리와 대화가 어긋난다 → 막는다.
+  skip(room) {
+    const p = room.pending;
+    if (!p) return { ok: false, error: ERR.NO_PENDING, room };
+    if (p.stage !== STAGE.DRAWN && p.stage !== STAGE.LOCKED) return { ok: false, error: ERR.BAD_STAGE, room };
+    return { ok: true, room: { ...room, pending: null }, wasLocked: p.stage === STAGE.LOCKED };
+  },
+
   // 화면에 보여 줄 숫자. 저장하지 않고 매번 기록에서 계산한다 (숫자와 기록이 어긋날 일이 없다).
   stats(room, now = new Date()) {
     const today = this.dateKey(now);

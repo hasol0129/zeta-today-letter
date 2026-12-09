@@ -49,7 +49,9 @@
     if (msg.type === MSG.FILL_TEXT) {
       InputBridge.fill(msg.text).then((res) => {
         const ta = textarea();
-        if (res.ok && ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        // 왜 포커스를 안 주나: 편지 모션 위로 입력창 커서가 깜빡여서 어색했다. 전송은 유저가 버튼을 누르니 포커스가 필요 없다.
+        // (예비 경로 execCommand는 포커스를 줘야 동작해서, 끝나면 풀어 준다)
+        if (ta && document.activeElement === ta) ta.blur();
         sendResponse(res);
       });
       return true;

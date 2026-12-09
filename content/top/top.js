@@ -5,6 +5,7 @@
 (() => {
   const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => ({ ok: false }));
   let room = null;
+  const charName = () => (room && room.charName) || '캐릭터';
 
   // 실패 이유를 유저 말로
   const REASON = {
@@ -20,7 +21,7 @@
   Panel.mount(root, {
     onOpenLetter: (daily) => openLetter(daily),
     onResume: () => { Panel.setOpen(false); if (room && room.pending) Stage.show(room); },
-    onCancel: () => send({ type: MSG.CANCEL }),
+    onAnother: () => askAnother(),
     onSample: () => send({ type: MSG.LOAD_SAMPLE })
   });
 
@@ -52,12 +53,46 @@
       Panel.toast('다이어리에 한 장 남겼어요', 'No.' + res.entry.no);
     },
     onSkip: async () => {
-      const daily = room && room.pending ? room.pending.daily : false;
-      await send({ type: MSG.CANCEL });
       Stage.hide();
-      openLetter(daily);
+      skipAndDraw();
     }
   });
+
+  // 넘긴 질문은 used에 남아서 다음 뽑기에 다시 안 나온다 (예전엔 CANCEL이 되돌려 놔서 같은 질문이 또 왔다)
+  async function skipAndDraw() {
+    const daily = room && room.pending ? room.pending.daily : false;
+    const res = await send({ type: MSG.SKIP });
+    if (!res.ok) { Panel.toast(reason(res)); return; }
+    openLetter(daily);
+  }
+
+  // [다른 질문 받기]: 진행 단계에 따라 팝업으로 물어본다
+  function askAnother() {
+    const p = room && room.pending;
+    if (!p) { openLetter(false); return; }
+    const resume = () => { Panel.setOpen(false); Stage.show(room); };
+    if (p.stage === STAGE.DRAWN || p.stage === STAGE.LOCKED) {
+      Panel.dialog({
+        title: '아직 답하지 않은 질문이 있어요',
+        quote: p.q,
+        sub: '새 질문을 받으면 이 질문은 넘어가요',
+        buttons: [{ label: '이어서 하기', onClick: resume }, { label: '새 질문 받기', primary: true, onClick: skipAndDraw }]
+      });
+    } else if (p.stage === STAGE.ASKED) {
+      // 왜 막나: 이미 대화에 보낸 질문을 버리면 다이어리와 대화가 어긋난다
+      Panel.dialog({
+        title: charName() + '의 답장을 기다리고 있어요',
+        sub: '답이 오면 바로 판정해 드릴게요. 답이 안 오면 직접 적을 수 있어요',
+        buttons: [{ label: '직접 적기', onClick: resume }, { label: '확인', primary: true }]
+      });
+    } else {
+      Panel.dialog({
+        title: charName() + '의 답이 도착했어요',
+        sub: '결과를 먼저 확인하고 다이어리에 남겨 주세요',
+        buttons: [{ label: '나중에' }, { label: '결과 보기', primary: true, onClick: resume }]
+      });
+    }
+  }
 
   async function openLetter(daily) {
     Panel.setOpen(false);

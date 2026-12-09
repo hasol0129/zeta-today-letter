@@ -160,5 +160,17 @@ textarea { font: inherit; color: var(--text); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .toast b { color: var(--pink); font-weight: 400; }
 
+/* ── 확인 팝업 */
+.dlg-wrap { position: fixed; inset: 0; z-index: 2147483003; display: flex; align-items: center; justify-content: center; }
+.dlg-wrap .dim { opacity: 1; }
+.dlg { position: relative; width: 300px; padding: 22px 20px 18px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: dlgIn .22s ease-out; }
+.dlg h4 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.dlg blockquote { margin: 12px 0 0; padding-left: 10px; border-left: 1px solid var(--pink-b); font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+.dlg p { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.dlg-row { display: flex; gap: 8px; margin-top: 18px; }
+.dlg-row .btn, .dlg-row .btn2 { margin-top: 0; height: 38px; font-size: 12.5px; }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 `;

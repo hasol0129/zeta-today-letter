@@ -127,6 +127,24 @@ test('흐름: 접으면 그 질문이 다시 나온다', () => {
   eq(r.pending, null); eq(LetterEngine.draw(r, true, NOW).pending.qid, 'q01');
 });
 
+test('흐름: 다른 질문으로 넘기면 같은 질문이 다시 안 나온다 (2026-12-09 사용자 제보)', () => {
+  let r = LetterEngine.draw(LetterEngine.emptyRoom(), true, NOW).room;
+  const first = r.pending.qid;
+  r = LetterEngine.lock(r, 'A').room;
+  const s = LetterEngine.skip(r);
+  eq(s.ok, true); eq(s.wasLocked, true); eq(s.room.pending, null);
+  const next = LetterEngine.draw(s.room, true, NOW).pending;
+  eq(next.qid !== first, true);
+  eq(next.daily, true);
+});
+
+test('흐름: 이미 보낸 질문은 넘길 수 없다', () => {
+  let r = LetterEngine.draw(LetterEngine.emptyRoom(), true, NOW).room;
+  r = LetterEngine.markAsked(LetterEngine.lock(r, 'A').room).room;
+  eq(LetterEngine.skip(r).ok, false);
+  eq(LetterEngine.skip(LetterEngine.emptyRoom()).ok, false);
+});
+
 test('질문을 다 쓰면 처음부터', () => {
   const r = { ...LetterEngine.emptyRoom(), used: QUESTIONS.map((q) => q.id) };
   const d = LetterEngine.draw(r, false, NOW);

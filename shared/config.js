@@ -63,6 +63,7 @@ const MSG = {
   OVERRIDE: 'OVERRIDE',           // top → bg  { choice }  판정 바꾸기
   COMMIT: 'COMMIT',               // top → bg  다이어리에 한 장 남기기
   CANCEL: 'CANCEL',               // top → bg  진행 중 문답 접기
+  SKIP: 'SKIP',                   // top → bg  안 보낸 질문 넘기기 (다시 안 나오게)
   LOAD_SAMPLE: 'LOAD_SAMPLE',
   ROOM_CHANGED: 'ROOM_CHANGED',   // bg → top/iframe  { room, event }
   GET_STATS: 'GET_STATS',         // popup → bg

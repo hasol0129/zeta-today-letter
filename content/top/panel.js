@@ -4,13 +4,14 @@
 
 const Panel = (() => {
   const { h, svg, ICON, shortDate, josa } = Dom;
-  let fab, pill, panel, body, notice, toastEl, toastTimer;
+  let fab, pill, panel, body, notice, toastEl, toastTimer, rootEl;
   let actions = {};
   let room = null;
   let tab = 'today';
 
   function mount(root, callbacks) {
     actions = callbacks;
+    rootEl = root;
     fab = h('button', { class: 'fab', title: '오늘의 편지', onclick: () => setOpen(!panel.classList.contains('open')) },
       svg(ICON.envelope('#e4e4e8')), h('span', { class: 'dot' }));
     pill = h('button', { class: 'pill', onclick: () => actions.onResume() });
@@ -89,7 +90,7 @@ const Panel = (() => {
         h('div', { class: 'k' }, h('b'), p.daily ? "TODAY'S LETTER" : 'ONE MORE'),
         h('h3', null, p.q), h('p', null, status),
         h('button', { class: 'btn', onclick: () => actions.onResume() }, p.stage === STAGE.ANSWERED ? '결과 보기' : '이어서 하기'),
-        h('div', { class: 'sub' }, h('button', { class: 'link', onclick: () => actions.onCancel() }, '이 질문 접기')));
+        h('div', { class: 'sub' }, h('button', { class: 'link', onclick: () => actions.onAnother() }, '다른 질문 받기')));
     } else if (!stats.doneToday) {
       card = h('div', { class: 'today' },
         h('div', { class: 'k' }, h('b'), "TODAY'S LETTER"),
@@ -153,8 +154,22 @@ const Panel = (() => {
     toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
   }
 
+  // 확인 팝업. 왜 브라우저 confirm()을 안 쓰나: 페이지 전체가 멈추고, 디자인 톤도 못 맞춘다.
+  // buttons: [{ label, primary, onClick }]  바깥(어두운 곳)을 누르면 아무것도 안 하고 닫힌다.
+  function dialog({ title, quote, sub, buttons }) {
+    const close = () => wrap.remove();
+    const box = h('div', { class: 'dlg' },
+      h('h4', null, title),
+      quote ? h('blockquote', null, quote) : null,
+      sub ? h('p', null, sub) : null,
+      h('div', { class: 'dlg-row' }, ...buttons.map((b) =>
+        h('button', { class: b.primary ? 'btn' : 'btn2', onclick: () => { close(); if (b.onClick) b.onClick(); } }, b.label))));
+    const wrap = h('div', { class: 'dlg-wrap' }, h('div', { class: 'dim', onclick: close }), box);
+    rootEl.append(wrap);
+  }
+
   return {
-    mount, setRoom, setVisible, setOpen, isOpen, setNotice, toast,
+    mount, setRoom, setVisible, setOpen, isOpen, setNotice, toast, dialog,
     fabEl: () => fab,
     fabRect: () => fab.getBoundingClientRect()
   };
