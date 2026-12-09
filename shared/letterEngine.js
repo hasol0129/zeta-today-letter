@@ -43,7 +43,7 @@ const LetterEngine = {
     const isDaily = Boolean(daily) && room.lastDaily !== today;
     const { q, used } = this.nextQuestion(room.used);
     const pending = {
-      qid: q.id, type: q.type, q: q.q,
+      qid: q.id, type: q.type, q: q.q, ask: q.ask || q.q,
       a: q.a ? q.a.text : null, b: q.b ? q.b.text : null,
       daily: isDaily, stage: STAGE.DRAWN, drawnAt: now.getTime(),
       my: null, charText: '', charChoice: null, autoChoice: null, verdict: null, overridden: false
@@ -63,12 +63,10 @@ const LetterEngine = {
     return { ok: true, room: { ...room, pending: { ...p, my: value, stage: STAGE.LOCKED } } };
   },
 
-  // 입력창에 넣을 질문 글. 선택형은 보기와 '하나만 골라줘'를 붙여 A/B로 답하도록 유도한다.
+  // 입력창에 넣을 글 = 평소 말투 질문(ask). 머리말·A/B 표시·'하나만 골라줘'는 넣지 않는다.
+  // 왜: 설문체로 물었더니 캐릭터가 "왜 같은 걸 물어"라며 튕겼다(실측). 문답 형식은 유저 화면(편지 카드)에만 둔다.
   askText(p) {
-    if (p.type === 'choice') {
-      return LETTER.marker + ' ' + p.q + '\nA. ' + p.a + '\nB. ' + p.b + '\n' + LETTER.choiceAsk;
-    }
-    return LETTER.marker + ' ' + p.q + ' ' + LETTER.freeAsk;
+    return p.ask || p.q;
   },
 
   markAsked(room, now = new Date()) {

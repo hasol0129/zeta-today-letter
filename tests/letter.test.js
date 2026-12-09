@@ -40,6 +40,20 @@ test('판정: 실제 제타 답장 (2026-12-09 사용자 제보, v1은 ?로 떴�
   eq(Judge.pickChoice(real, Q1), 'A');
 });
 
+test('판정: 평소 말투 답 (A/B 글자 없음)', () => {
+  eq(Judge.pickChoice('*피식 웃는다* "당연히 들어가서 기다리지. 네 거까지 시켜 놓고."', Q1), 'A');
+  eq(Judge.pickChoice('"어디냐고 바로 물어봐야지. 걱정되잖아."', Q1), 'B');
+});
+
+test('판정: 부정어 — 둘 중 하나를 "안 해"면 나머지 쪽', () => {
+  eq(Judge.pickChoice('"전화는 안 해. 귀찮게 굴기 싫어. 그냥 있을게."', Q1), 'A');
+  eq(Judge.pickChoice('"전화는 안 해. 카페 들어가 있을게."', Q1), 'A');
+});
+
+test('판정: 질문을 되읊고 끝에 답하면 끝쪽', () => {
+  eq(Judge.pickChoice('"기다리냐 전화하냐… 그런 걸 왜 고민해. 당연히 기다리지."', Q1), 'A');
+});
+
 test('판정: 뒤쪽에 나온 고르는 말투', () => {
   eq(Judge.pickChoice('그런 걸 왜 물어. 귀찮게. 뭐, 굳이 하나 고르라면 너 기다리는 쪽이니까 A로 할게.', Q1), 'A');
   eq(Judge.pickChoice('ＢＢ…아니 Ｂ.', Q1), 'B');
@@ -58,7 +72,8 @@ test('흐름: 뽑기 → 잠금 → 전송 → 답 → 같은 답 → 기록', (
   eq(d.pending.qid, 'q01'); eq(d.pending.daily, true); eq(r.pending.stage, STAGE.DRAWN);
   r = LetterEngine.lock(r, 'A').room;
   eq(r.pending.stage, STAGE.LOCKED);
-  eq(LetterEngine.askText(r.pending).startsWith(LETTER.marker), true);
+  const ask = LetterEngine.askText(r.pending);
+  eq(ask.includes('30분') && !ask.includes('A.') && !ask.includes('('), true, '평소 말투(머리말·A/B 표시 없음)');
   r = LetterEngine.markAsked(r, NOW).room;
   r = LetterEngine.answer(r, 'A. 들어가서 기다려.').room;
   eq(r.pending.verdict, VERDICT.SAME);

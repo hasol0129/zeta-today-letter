@@ -16,7 +16,7 @@
   const pending = () => (room && room.pending) || null;
 
   // 진행 단계에 맞춰 지켜보기를 켜고 끈다
-  //   locked: 지금 화면을 기준으로 삼고, 새 질문 말풍선 → 새 답장 순서로 기다린다
+  //   locked: 지금 화면을 기준으로 삼고, 새 질문 말풍선(넣은 문장) → 새 답장 순서로 기다린다
   //   asked(새로고침 등으로 다시 시작): 기준을 비운다 → 화면에 남은 질문 말풍선과 그 뒤 답장을 다시 찾는다
   function sync() {
     const p = pending();
@@ -29,7 +29,7 @@
     const refilled = prev.stage === STAGE.ASKED && p.stage === STAGE.LOCKED;
     if (prev.id === id && AnswerWatcher.isRunning() && !refilled) return;
     const known = p.stage === STAGE.LOCKED ? AnswerWatcher.currentKeys() : new Set();
-    AnswerWatcher.start(known, {
+    AnswerWatcher.start(known, p.ask || p.q, {
       onSent: () => { if (pending() && pending().stage === STAGE.LOCKED) send({ type: MSG.ASKED }); },
       onDone: async (text) => {
         // 질문이 나간 걸 background가 아직 모르면(아주 빠른 답장) 먼저 알린 뒤 답을 보낸다
