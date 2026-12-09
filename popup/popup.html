@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>오늘의 편지</h1>
+  <p class="sub">숫자만 셉니다. 대화 내용은 이 컴퓨터 밖으로 나가지 않아요.</p>
+  <div class="grid">
+    <div><small>남긴 장</small><b id="entries">0</b></div>
+    <div><small>같은 답</small><b id="same" class="pk">0</b></div>
+    <div><small>답 자동 감지율</small><b id="auto">-</b></div>
+    <div><small>판정 정확도</small><b id="acc">-</b></div>
+  </div>
+  <p class="note" id="detail"></p>
+  <button id="reset">오늘 편지 다시 받기 (시연용)</button>
+  <button id="clear" class="danger">모든 기록 지우기</button>
+  <p class="note" id="msg"></p>
+  <script src="../shared/config.js"></script>
+  <script src="popup.js"></script>
+</body></html>
