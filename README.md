@@ -22,6 +22,31 @@
 
 ![같은 답을 골랐을 때](screenshot.png)
 
+## 아키텍처
+![아키텍처](docs/architecture.png)
+
+세 곳이 나뉘어 일합니다.
+- **TOP (zeta-ai.io)** — 편지 버튼·패널·연출. closed Shadow DOM 안에서만 그림
+- **IFRAME (frame.pingpong.ai)** — 채팅 말풍선 읽기, 입력창 채우기, 보냈는지·답장 감지
+- **BACKGROUND (service worker)** — 저장소 주인 + 중계. 요청을 한 줄로 세워 처리하고 결과를 양쪽에 알림
+
+top과 iframe은 직접 말하지 않고 항상 background를 거칩니다 (`DRAW`, `LOCK_ASK`, `FILL_TEXT`, `ASKED`, `ANSWER`, `COMMIT` …).
+
+## 파이프라인
+![파이프라인](docs/pipeline.png)
+
+| 단계 | 메시지 | stage | 누가 |
+|---|---|---|---|
+| 편지 열기 | `DRAW` | drawn | 유저 |
+| 내 답 잠금 | `LOCK_ASK` | locked | 유저 |
+| 질문 채우기 | `FILL_TEXT` | | 익스텐션 |
+| 전송 | (제타 원래 버튼) | | 유저 |
+| 보냈는지 판단 | `ASKED` | asked | 익스텐션 |
+| 답장 감지·판정 | `ANSWER` | answered | 익스텐션 |
+| 연출·기록 | `COMMIT` | 다이어리 저장 | 익스텐션 |
+
+답장을 못 잡으면 직접 적기(`MANUAL`), 판정이 틀리면 [판정 바꾸기](`OVERRIDE`), 안 보낸 질문은 넘기기(`SKIP`)·접기(`CANCEL`)로 막히지 않게 했습니다.
+
 ## 구조
 ```
 manifest.json
@@ -73,7 +98,7 @@ tests/           판정·흐름 단위 테스트
 코드를 고친 뒤에는 `chrome://extensions`에서 카드의 새로고침(↻) → 제타 탭 새로고침.
 
 ## 테스트
-- `node tests/run-node.js` (또는 브라우저로 `tests/index.html` 열기) — 판정·지문 제거·부정어·대사 뽑기·흐름·연속 일수·날짜 **22개**
+- `node tests/run-node.js` (또는 브라우저로 `tests/index.html` 열기) — 판정·지문 제거·부정어·대사 뽑기·흐름·연속 일수·날짜 **24개**
 - 실제 제타에서 볼 것: 답장 스트리밍 끝 판단(1.5초)이 맞는지, 평소 말투 답을 단어 조각으로 얼마나 맞히는지(→ 팝업 지표)
 
 ## 고치기 쉬운 곳 (라이브 수정 포인트)
