@@ -100,13 +100,3 @@ tests/           판정·흐름 단위 테스트
 ## 테스트
 - `node tests/run-node.js` (또는 브라우저로 `tests/index.html` 열기) — 판정·지문 제거·부정어·대사 뽑기·흐름·연속 일수·날짜 **24개**
 - 실제 제타에서 볼 것: 답장 스트리밍 끝 판단(1.5초)이 맞는지, 평소 말투 답을 단어 조각으로 얼마나 맞히는지(→ 팝업 지표)
-
-## 고치기 쉬운 곳 (라이브 수정 포인트)
-| 바꾸고 싶은 것 | 파일 |
-|---|---|
-| 질문 추가·수정 | `shared/questions.js` |
-| 캐릭터에게 보내는 말투 | `shared/questions.js` → 각 질문의 `ask` |
-| 판정 범위, 부정어 범위, 대사 길이 | `shared/config.js` → `LETTER` |
-| 답장 기다리는 시간 | `shared/config.js` → `TIMING.stableMs`, `answerTimeoutMs` |
-| 색 | `content/top/styles.js` 맨 위 변수 |
-| 모션 속도·높이 | `content/top/motion.js` 각 함수 맨 위 숫자 |
